@@ -50,8 +50,8 @@ export const EHR_DOCUMENT_TYPE_OPTIONS: EhrDocumentTypeOption[] = [
     id: 'nextgen',
     label: 'NextGen Healthcare',
     shortLabel: 'NextGen',
-    status: 'planned',
-    hint: 'Parser in progress — general extract until dialects land',
+    status: 'partial',
+    hint: 'Progress Note PDFs (Person Nbr / Med Rec Nbr) — other NextGen exports use general extract',
   },
   {
     id: 'generic',

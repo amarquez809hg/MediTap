@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EHR_VENDOR_PANEL_OPTIONS,
+  ehrDocumentTypeById,
   ehrIntakePanelTitle,
   shouldRunVendorParser,
 } from './ehrDocumentTypes';
@@ -247,10 +248,20 @@ Lisinopril 10 mg oral daily
     expect(forced).not.toEqual(generic);
   });
 
-  it('keeps NextGen detector conservative until fixtures exist', () => {
+  it('keeps the NextGen detector conservative outside trained dialects', () => {
     expect(isNextGenHealthcareDocument('Random clinic summary')).toBe(false);
     expect(
       isNextGenHealthcareDocument('NextGen Healthcare Patient Portal Continuity of Care')
     ).toBe(true);
+    // Unbranded Progress Note dialect is recognised by NextGen chart labels.
+    expect(
+      isNextGenHealthcareDocument(
+        'Progress Note Patient: Roe, Jane Person Nbr: P-1 Enc Date: 01/02/2026 Med Rec Nbr: 9'
+      )
+    ).toBe(true);
+  });
+
+  it('marks NextGen as partial (Progress Note trained, other exports pending)', () => {
+    expect(ehrDocumentTypeById('nextgen')?.status).toBe('partial');
   });
 });

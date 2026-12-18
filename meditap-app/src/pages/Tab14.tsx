@@ -29,6 +29,7 @@ import {
     type Tab14LoadResult,
 } from '../api';
 import { parseTab14IntakeDocument } from '../intake/tab14DocumentParse';
+import { isNextGenProgressNoteDocument } from '../intake/nextgenProgressNoteParse';
 import {
     EHR_VENDOR_PANEL_OPTIONS,
     ehrDocumentTypeStatusLabel,
@@ -1382,8 +1383,9 @@ const Tab14: React.FC = () => {
 
                 let uploadMsg = summarizeTab14ParseResult(bundle);
                 if (preferredVendor === 'nextgen') {
-                    uploadMsg +=
-                        ' · NextGen parser is not ready yet — used general extract. Add a fixture when you have a sample PDF.';
+                    uploadMsg += isNextGenProgressNoteDocument(extracted.text)
+                        ? ' · Parser: NextGen Progress Note'
+                        : ' · Not recognised as a NextGen Progress Note — used general extract. Add a fixture when you have a sample of this export.';
                 } else if (preferredVendor === 'generic') {
                     uploadMsg += ' · Parser: generic / other (general extract)';
                 } else if (preferredVendor && preferredVendor !== 'auto') {

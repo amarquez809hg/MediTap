@@ -46,7 +46,10 @@ import {
   extractMeditechPatientSummaryName,
   filterMeditechLabPanels,
 } from './meditechCcdParse';
-import { isNextGenHealthcareDocument } from './nextgenHealthcareParse';
+import {
+  isNextGenProgressNoteDocument,
+  parseNextGenProgressNote,
+} from './nextgenProgressNoteParse';
 import {
   shouldRunVendorParser,
   type ParseTab14DocumentOptions,
@@ -2288,6 +2291,8 @@ export function parseTab14IntakeDocument(
     specialized.push(parseSpanishMediTapRegistroDocument(rawText));
   }
 
+  let nextgenProgressNote = false;
+
   // Generic / Other: skip specialized Athena/MEDITECH/Epic/NextGen dialects.
   if (preferred !== 'generic') {
     if (
@@ -2317,10 +2322,14 @@ export function parseTab14IntakeDocument(
       // detector miss does not collapse to demographics-only general extract.
       specialized.push(parseMeditechCcdDocument(preprocessed));
     }
-    // NextGen: detector only for now — when matched under preferred/auto, we still
-    // rely on general extract until dialect parsers exist.
-    if (shouldRunVendorParser('nextgen', preferred)) {
-      void isNextGenHealthcareDocument(rawText);
+    // NextGen Progress Note dialect (Person Nbr / Med Rec Nbr / Enc Date banner).
+    // Other NextGen exports (portal / CCD) still use the general extract.
+    if (
+      shouldRunVendorParser('nextgen', preferred) &&
+      isNextGenProgressNoteDocument(rawText)
+    ) {
+      nextgenProgressNote = true;
+      specialized.push(parseNextGenProgressNote(rawText));
     }
   }
 
@@ -2334,6 +2343,12 @@ export function parseTab14IntakeDocument(
   // merge that injects table-header names / department phones). Epic is the last
   // specialized vendor push when preferred === 'epic' (demos may precede it).
   if (preferred === 'epic' && specialized.length > 0) {
+    return withSanitizedPatientFieldWarnings(specialized[specialized.length - 1]!);
+  }
+
+  // NextGen Progress Note: return the dialect result alone. The general extractor would
+  // read the CLINIC header phone/address as the patient's and mis-split table rows.
+  if (nextgenProgressNote && specialized.length > 0) {
     return withSanitizedPatientFieldWarnings(specialized[specialized.length - 1]!);
   }
 
