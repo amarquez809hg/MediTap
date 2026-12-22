@@ -23,6 +23,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import './Tab11.css';
 import { useAuth } from '../contexts/AuthContext';
+import { isDemoSession } from '../demo/demoSession';
 import { getApiBase } from '../config/api';
 import { useDarkMode } from '../contexts/DarkModeContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -256,7 +257,7 @@ const Tab11: React.FC = () => {
             <button
               type="button"
               className="settings-footer-btn settings-footer-btn--report"
-              onClick={() => setShowCardLostAlert(true)}
+              onClick={() => (isDemoSession() ? handleReportCardLost() : setShowCardLostAlert(true))}
               disabled={cardStatus !== 'active'}
             >
               <IonIcon icon={shieldOutline} aria-hidden />
@@ -268,7 +269,7 @@ const Tab11: React.FC = () => {
               <button
                 type="button"
                 className="settings-footer-btn settings-footer-btn--found"
-                onClick={() => setShowCardFoundAlert(true)}
+                onClick={() => (isDemoSession() ? handleCardFound() : setShowCardFoundAlert(true))}
               >
                 <IonIcon icon={shieldOutline} aria-hidden />
                 {t('settings.iFoundMyCard')}
@@ -279,7 +280,7 @@ const Tab11: React.FC = () => {
             <button
               type="button"
               className="settings-footer-btn settings-footer-btn--logout"
-              onClick={() => setShowLogoutAlert(true)}
+              onClick={() => (isDemoSession() ? handleLogout() : setShowLogoutAlert(true))}
             >
               <IonIcon icon={logOutOutline} aria-hidden />
               {t('common.logout')}

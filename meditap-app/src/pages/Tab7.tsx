@@ -3,6 +3,7 @@ import { IonContent, IonPage, IonSpinner } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import './Tab7.css';
 import { useAuth } from '../contexts/AuthContext';
+import { confirmUnlessDemo } from '../demo/confirmUnlessDemo';
 import { getMeditapRecordEditorRole } from '../config/meditap-roles';
 import { getAccessTokenPayload } from '../auth/accessTokenClaims';
 import { consumeOpenAddEntry } from '../auth/openAddEntry';
@@ -385,7 +386,7 @@ const Tab7: React.FC = () => {
 
   const removePanel = async () => {
     if (!draft?.serverId || isNewPanel || !canEditLabs) return;
-    if (!window.confirm('Delete this lab panel from the patient record?')) return;
+    if (!confirmUnlessDemo('Delete this lab panel from the patient record?')) return;
     setSaving(true);
     setSaveError(null);
     try {

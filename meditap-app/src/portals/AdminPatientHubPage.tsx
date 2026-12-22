@@ -10,6 +10,7 @@ import {
   type PatientDocumentApi,
 } from '../api';
 import { matchParsedIdentityToChart } from '../intake/intakeFieldReview';
+import { confirmUnlessDemo } from '../demo/confirmUnlessDemo';
 import GoBackButton from '../components/GoBackButton';
 import { useAdminPatient } from './AdminPatientContext';
 import { formatPatientDisplayName } from './adminPatientStorage';
@@ -120,7 +121,7 @@ const AdminPatientHubPage: React.FC = () => {
     });
     let force = false;
     if (!identity.match) {
-      const ok = window.confirm(
+      const ok = confirmUnlessDemo(
         `Identity check: PDF “${identity.parsedLabel || '(no name)'}” vs chart “${identity.chartLabel}”. Apply demographics anyway?`
       );
       if (!ok) return;

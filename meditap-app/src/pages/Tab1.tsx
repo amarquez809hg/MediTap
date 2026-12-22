@@ -3,6 +3,7 @@ import { IonAlert } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import './Tab1.css';
 import { useAuth } from '../contexts/AuthContext';
+import { isDemoSession } from '../demo/demoSession';
 import { queueOpenAddEntry, type OpenAddEntryPath } from '../auth/openAddEntry';
 import { navigatePortal } from '../navigation/portalGoBack';
 import PortalNavLink from '../components/PortalNavLink';
@@ -445,7 +446,11 @@ const Tab1: React.FC = () => {
             <span className="profile-header__username">{username}</span>
           )}
           <HeaderLanguagePicker />
-          <button type="button" className="logout-btn" onClick={() => setShowLogoutAlert(true)}>
+          <button
+            type="button"
+            className="logout-btn"
+            onClick={() => (isDemoSession() ? handleLogout() : setShowLogoutAlert(true))}
+          >
             <i className="fas fa-sign-out-alt"></i> {t('common.logout')}
           </button>
         </div>

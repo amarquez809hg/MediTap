@@ -62,6 +62,7 @@ const Tab3: React.FC = () => {
           <Link to="/tab10">{t('login.aboutUs')}</Link>
           <Link to="/tab8">{t('login.support')}</Link>
           <Link to={ADMIN_LOGIN_PATH}>{t('login.staffSignIn')}</Link>
+          <Link to="/demo">{t('demo.navLink')}</Link>
         </nav>
       </header>
 
@@ -189,6 +190,14 @@ const Tab3: React.FC = () => {
                 style={{ textDecoration: 'none', textAlign: 'center', display: 'block' }}
               >
                 <span className="login-card__btn-label">{t('login.createAccount')}</span>
+              </Link>
+
+              <Link
+                to="/demo"
+                className="login-card__btn login-card__btn--demo"
+                style={{ textDecoration: 'none', textAlign: 'center', marginTop: '0.65rem' }}
+              >
+                <span className="login-card__btn-label">{t('demo.homeButton')}</span>
               </Link>
 
               <p className="login-card__terms" style={{ marginTop: '0.85rem' }}>

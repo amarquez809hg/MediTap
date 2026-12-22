@@ -1,0 +1,19 @@
+# MediTap DEMO backend — install as /etc/systemd/system/gunicorn-demo.service
+# Runs beside production (gunicorn.service on :8000) on the same VM; the resource caps
+# keep a busy demo from starving production.
+[Unit]
+Description=MediTap DEMO backend (gunicorn on 127.0.0.1:8001, meditap.ai/demo-api)
+After=network.target
+
+[Service]
+User=trading_bot
+WorkingDirectory=/home/trading_bot/MediTap-demo/backend
+EnvironmentFile=/etc/meditap-demo.env
+ExecStart=/home/trading_bot/MediTap-demo/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 medapp.wsgi:application
+Restart=on-failure
+Nice=10
+CPUQuota=60%
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

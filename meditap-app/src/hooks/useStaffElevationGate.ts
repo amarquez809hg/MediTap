@@ -8,6 +8,8 @@ import {
 } from '../auth/staffElevationStorage';
 import { staffElevateErrorMessage } from '../auth/staffElevateErrorMessage';
 import { requestPatientIntakeStaffElevation } from '../api';
+import { ensureDemoElevation } from '../demo/demoElevation';
+import { isDemoSession } from '../demo/demoSession';
 
 export function useStaffElevationGate() {
   const { hasRealmRole } = useAuth();
@@ -66,6 +68,18 @@ export function useStaffElevationGate() {
       if (hint) setStaffHint(hint);
       if (canEdit) {
         action();
+        return;
+      }
+      if (isDemoSession()) {
+        void ensureDemoElevation().then((ok) => {
+          if (ok) {
+            action();
+          } else {
+            setPendingAction(() => action);
+            setStaffModalError(null);
+            setStaffModalOpen(true);
+          }
+        });
         return;
       }
       setPendingAction(() => action);

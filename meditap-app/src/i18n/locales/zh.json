@@ -103,6 +103,24 @@
     "confirmLogoutMessage": "您确定要退出当前账户吗？",
     "confirmLogoutButton": "退出登录"
   },
+  "demo": {
+    "homeButton": "试用演示",
+    "navLink": "演示",
+    "backHome": "返回首页",
+    "badge": "演示模式",
+    "title": "体验 MediTap",
+    "subtitle": "选择一个账户立即进入，或在下方输入演示凭据。",
+    "heroTitle": "实际体验 MediTap",
+    "heroPoint1": "所有功能与正式门户完全相同",
+    "heroPoint2": "仅使用虚构数据，与真实病历分开",
+    "heroPoint3": "退出登录时，您创建的所有内容都会被删除",
+    "userRole": "患者门户",
+    "adminRole": "管理员 / 员工门户",
+    "enterAs": "使用此账户进入 →",
+    "signIn": "进入演示",
+    "failed": "无法启动演示，请重试。",
+    "wipeNotice": "演示会话使用虚构数据。请勿输入真实的个人或医疗信息。退出登录时所有内容都会被删除。"
+  },
   "login": {
     "aboutUs": "关于我们",
     "support": "支持",

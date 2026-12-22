@@ -549,6 +549,69 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
+.login-card__btn--demo {
+  color: #1b2a12;
+  background: linear-gradient(135deg, #ffd36e 0%, #f4a940 100%);
+  box-shadow: 0 6px 18px rgba(244, 169, 64, 0.35);
+}
+
+.login-card__btn--demo:hover {
+  filter: brightness(1.05);
+}
+
+.demo-accounts {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.demo-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 211, 110, 0.55);
+  background: rgba(255, 211, 110, 0.1);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-account:not(:disabled):hover {
+  background: rgba(255, 211, 110, 0.18);
+}
+
+.demo-account:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.demo-account__role {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.demo-account__cred {
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.demo-account__cred code {
+  font-size: 0.82rem;
+  user-select: all;
+}
+
+.demo-account__go {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffd36e;
+}
+
 .login-card__btn--secondary:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.32);

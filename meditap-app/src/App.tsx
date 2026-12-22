@@ -17,6 +17,7 @@ import Tab7 from './pages/Tab7';
 import Tab8 from './pages/Tab8';
 import Tab9 from './pages/Tab9';
 import Tab10 from './pages/Tab10';
+import DemoLoginPage from './pages/DemoLoginPage';
 import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import CardProfilePage from './pages/CardProfilePage';
@@ -156,6 +157,9 @@ const AppRoutes: React.FC = () => {
             </Route>
             <Route exact path="/tab9">
               <Tab9 />
+            </Route>
+            <Route exact path="/demo">
+              <DemoLoginPage />
             </Route>
             <Route exact path="/tab8">
               <Tab8 />

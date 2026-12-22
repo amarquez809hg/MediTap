@@ -2683,6 +2683,166 @@
 
 ---
 
+### Entry 222 — `MT-AG-218`
+
+**Type:** Security / Compliance
+
+**Key:** `MT-AG-218`
+
+**Summary:** Ship HIPAA-oriented technical coverage on MediTap’s side (append-only PHI audit + ePHI map + IR/legal handoff docs).
+
+**What was done:**
+
+- `PhiAccessAuditEvent` append-only model + migration `0024`; API `GET /api/phi-audit/`; Django admin read-only.
+- `medical/phi_audit.py` + dual-write from `log_admin_activity`; `PhiAuditedMixin` on patient-scoped chart APIs; document download / login / staff elevation audited.
+- Removed message body/preview from activity/audit details; redaction helpers + unit tests.
+- Admin Audit log UI tab (`AdminActivityPage`) for HIPAA PHI audit vs ops trail.
+- Docs: `HIPAA_EPHI_DATA_MAP.md`, `HIPAA_TECHNICAL_CONTROLS.md`, `HIPAA_LEGAL_HANDOFF.md`, `HIPAA_INCIDENT_RESPONSE_RUNBOOK.md`.
+
+**Outcome:** Engineering controls for access audit + documentation pack are in place. Legal BAA/policies/risk analysis/MFA still required outside pure code (see legal handoff).
+
+**Primary paths:** `backend/medical/phi_audit.py`, `models.py`, `views.py`, `docs/HIPAA_*.md`, `AdminActivityPage.tsx`
+**Branch:** `feature/portal-split`
+
+---
+
+**Next register entry:** **223** / **`MT-AG-219`**
+
+*Last updated: entry 222 (HIPAA technical controls + PHI audit).*
+
+---
+
+### Entry 223 — `MT-AG-219`
+
+**Type:** Documentation / Compliance
+
+**Key:** `MT-AG-219`
+
+**Summary:** Corporate EN + ES PDFs clarifying HIPAA technical delivery vs remaining Legal/Ops work.
+
+**What was done:**
+
+- Generators `docs/generate_meditap_hipaa_status_pdf_en.py` and `_es.py`.
+- PDFs (6 pages each) + Desktop/Downloads copies + markdown stubs.
+- Content covers completed tech (PHI audit, authZ, hardening, docs) and open Legal/Ops (BAA, policies, risk analysis, MFA, backups).
+
+**Outcome:** Leadership/counsel can use a single bilingual brief without digging through the register.
+
+**Primary paths:** `docs/MEDITAP_HIPAA_TECHNICAL_STATUS_AND_LEGAL_GAPS_2026-12-03_{EN,ES}.pdf`
+**Branch:** `feature/portal-split`
+
+---
+
+**Next register entry:** **224** / **`MT-AG-220`**
+
+*Last updated: entry 223 (HIPAA EN/ES status PDFs).*
+
+---
+
+### Entry 224 — `MT-AG-220`
+
+**Type:** Documentation
+
+**Key:** `MT-AG-220`
+
+**Summary:** Complete technical history PDF from first register work through today, with website impact for each item.
+
+**What was done:**
+
+- Generator `docs/generate_meditap_complete_technical_history_pdf.py` parses `AGENT_SESSION_CHANGELOG.md`.
+- 41-page PDF covering ~207 MT-AG items: date/period, what was done, what it adds to the website/product.
+- Copies to Desktop + Downloads; regenerate command documented in PDF closing section.
+
+**Outcome:** Leadership can read the full MediTap build story without opening the raw changelog.
+
+**Primary paths:** `docs/MEDITAP_COMPLETE_TECHNICAL_HISTORY_2026-12-05.pdf`, `docs/generate_meditap_complete_technical_history_pdf.py`
+**Branch:** `feature/portal-split`
+
+---
+
+**Next register entry:** **225** / **`MT-AG-221`**
+
+*Last updated: entry 224 (complete technical history PDF).*
+
+---
+
+### Entry 225 — `MT-AG-221`
+
+**Type:** Documentation
+
+**Key:** `MT-AG-221`
+
+**Summary:** Rebuild technical history PDF from GitHub/git with exact commit dates after verifying repo creation date.
+
+**What was done:**
+
+- Queried GitHub API (`amarquez809hg/MediTap`): repo created **2026-04-14**, last push **2026-11-24**, **0 PRs**, only MediTap (+ LVFE) under that user.
+- Parsed all **137** local `git log --all` commits with YYYY-MM-DD author dates + numstat.
+- Generated dated PDF: monthly eras, every commit with date/sha/impact, plus post-push HIPAA/local register section.
+- Explicit note: no 2025-or-earlier commits exist in this repo; year-long pre-git history is not recoverable from GitHub as currently hosted.
+
+**Outcome:** Leadership gets a date-accurate engineering timeline from the sources that actually exist.
+
+**Primary paths:** `docs/MEDITAP_DATED_TECHNICAL_HISTORY_GIT_GITHUB_2026-12-05.pdf`, `docs/generate_meditap_dated_technical_history_pdf.py`
+**Branch:** `feature/portal-split`
+
+---
+
+### Entry 226 — `MT-AG-222`
+
+**Type:** Feature / Intake parser training
+
+**Key:** `MT-AG-222`
+
+**Summary:** Train Tab14 to recognise and fully parse the NextGen Healthcare **Progress Note** PDF dialect when "NextGen Healthcare" is selected (or Auto-detect is used), from the synthetic De la Cruz sample.
+
+**What was done:**
+
+- New dialect parser `meditap-app/src/intake/nextgenProgressNoteParse.ts`. NextGen notes carry no "NextGen" text, so they are detected by NextGen chart labels (`Person Nbr` + `Med Rec Nbr` / `Enc Date`).
+- Handles the layout quirks found in the real text layer: repeated per-page header (stripped, anchored so it cannot eat a trailing lab flag), section titles glued to text (`Illness77`, `ExamGeneral`, `PlanIncrease`, `SpO2128/70`), BP wrapping across lines, and flat table rows. Sections are located by position, not assumed order, so templates that omit or reorder sections still split correctly.
+- Extracts: demographics (`Last, First MI` → compound surname kept whole, e.g. "De la Cruz"; DOB; sex; language; Person Nbr / Med Rec Nbr kept in notes), encounter (clinic, provider, Enc Date, chief complaint, ICD-10 list), medications (strength, route PO→Oral, frequency, PRN reason, status), allergies (+NKDA), vitals (column-aware, height ft/in → inches, second posture BP kept as its own reading), labs (units, ranges, H/L flags), ICD-10 assessment (a code only counts when a capitalised description follows, so "Vitamin B12 deficiency" is not read as a code), PMH merged with assessed ICD-10 as Problems (external-cause W/V/X/Y codes excluded), surgical history (procedure / laterality / year), plan split into categorised orders, narrative notes + e-signature, explicit MoCA/MMSE/PHQ scores as Mental Status, payer, and encounter provider as Care Team.
+- Safety: the clinic's header phone/address are never used as the patient's contact; a matched Progress Note returns the dialect result alone (same pattern as Epic) so the general extractor cannot inject them.
+- Wiring: `tab14DocumentParse.ts` runs the dialect under NextGen / Auto, skips it for Athena / MEDITECH / Epic / Generic; non-Progress-Note NextGen files still fall back to general extract. `nextgenHealthcareParse.ts` detector now also recognises the unbranded dialect. `ehrDocumentTypes.ts` NextGen option moved `planned` → `partial` with an accurate hint. `Tab14.tsx` upload message now says "Parser: NextGen Progress Note", or warns when the file is not recognised (replaces the old "parser not ready" text).
+- Fixtures/tests: `test-fixtures/dummyPDFs/nextgen_delacruz_progress_note.pdf` + `.snapshot.txt`; `nextgenProgressNoteParse.test.ts` (29 tests incl. layout tolerance and helpers); `nextgenFixtureCorpus.ts` + `.integration.test.ts` (real PDF through pdfjs, completeness + "no unexpected gaps" lock); updated `ehrDocumentTypes.test.ts`.
+- Verified: `tsc --noEmit` clean; full `src/intake` suite 48 files / 286 tests passing (Athena, MEDITECH, Epic unaffected).
+
+**Known limits (need more NextGen samples):** multi-word allergens are joined only for a small known-suffix list; PMH/PSH lists are split on `;`; portal/CCD-style NextGen exports are still general extract; left sidebar for NextGen stays the full menu until a second NextGen document type confirms its section set.
+
+**Outcome:** Selecting NextGen Healthcare and uploading a NextGen Progress Note now fills demographics, problems, meds, allergies, vitals, labs, assessment, plan, history, notes, payer and care team instead of a demographics-only general extract.
+
+**Primary paths:** `meditap-app/src/intake/nextgenProgressNoteParse.ts`, `meditap-app/src/intake/nextgenHealthcareParse.ts`, `meditap-app/src/intake/tab14DocumentParse.ts`, `meditap-app/src/intake/ehrDocumentTypes.ts`, `meditap-app/src/pages/Tab14.tsx`, `meditap-app/test-fixtures/dummyPDFs/nextgen_delacruz_progress_note.*`
+**Branch:** `feature/portal-split`
+
+---
+
+### Entry 227 — `MT-AG-223`
+
+**Type:** Feature / Infrastructure
+
+**Summary:** Public demo reachable from a **Try the demo** button on the meditap.ai home page. Fixed demo accounts, every feature works, no staff/confirmation prompts in demo mode, and everything a visitor creates is deleted at logout. Runs on a separate demo backend + DB, so real sign-ins and production data are untouched. (First draft used a `demo.meditap.ai` subdomain; replaced before deploy because no DNS was needed this way.)
+
+**What was done:**
+
+- Backend (`medical/demo_mode.py`, loaded only when `MEDITAP_DEMO_MODE=1`): `POST /api/demo/login/` accepts only `demo.user` / `demo.admin`, then clones a throwaway session user (`demo.user-xxxxxx`, unusable password, group `meditap-demo-session`); patient sessions get their own sample chart. Rows created in the `medical` app during the session are recorded per session and removed by `POST /api/demo/logout/` (plus chart, files, tokens, user). Abandoned sessions are purged after `MEDITAP_DEMO_SESSION_MAX_HOURS` (default 8). Logout refuses non-demo users.
+- `seed_demo_accounts`: `demo.user` (patient) / `meditap.demo.user809` and `demo.admin` (superuser + record editor) / `meditap.demo.admin809` (env-overridable), plus 3 fictional showcase charts on an empty DB. Refuses outside demo mode.
+- Frontend: `/demo` sign-in page (`DemoLoginPage.tsx`) with one-click account cards; Demo button + nav link on `Tab3`. Demo flag (`src/demo/demoFlag.ts`) switches `getApiBase()` / `API_BASE` (now a live binding) to `<origin>/demo-api`. Demo login clears all real tokens first; any real sign-in ends demo mode first; logout in demo mode calls the cleanup endpoint and clears both portal slots. Demo patient sessions auto-obtain staff elevation with the demo admin (`demoElevation.ts`); `confirmUnlessDemo` + direct handlers skip confirmations (logout, card lost/found, deletes, identity check) only in demo mode. Runtime `DemoBanner`. i18n en/es/zh `demo.*`.
+- Server: `deploy/demo/nginx-demo-api.location.conf` (`location /demo-api/` → `127.0.0.1:8001`), `gunicorn-demo.service`, `meditap-demo.env.example` (`ALLOWED_HOSTS=meditap.ai,www.meditap.ai`, elevation TTL 8 h), `scripts/demo-deploy.sh` (backend only + seed), `demo-snapshot.sh`, `demo-reset.sh`.
+- Tests: `medapp/tests/test_demo_mode.py` (wrong password, real account rejected, session isolation, logout cleanup, baseline rows kept, non-demo logout refused, stale purge, endpoints absent without demo mode), `test_seed_demo_accounts.py`, `src/demo/demoSession.test.ts`.
+- Found: `medapp` is not in `INSTALLED_APPS` (its management commands are not discoverable); untracked `backend/medical/tests/__init__.py` from the HIPAA WIP breaks `manage.py test` discovery next to `medical/tests.py`; `test_epic_fhir_sync` has 2 failures unrelated to the demo.
+
+**Outcome:** Prospects click **Try the demo** on meditap.ai, enter with one click, use every feature without prompts, and their data disappears at logout. Production DB and normal sign-in rules are unchanged.
+
+**Primary paths:** `backend/medical/demo_mode.py`, `backend/medical/management/commands/seed_demo_accounts.py`, `backend/medapp/settings.py`, `meditap-app/src/demo/`, `meditap-app/src/pages/DemoLoginPage.tsx`, `meditap-app/src/config/api.ts`, `meditap-app/src/contexts/AuthContext.tsx`, `deploy/demo/`, `scripts/demo-*.sh`
+**Branch:** `feature/portal-split`
+
+---
+
+**Next register entry:** **228** / **`MT-AG-224`**
+
+*Last updated: entry 227 (demo environment).*
+
+---
+
 ### 78) PDF field provenance warnings and verification UI
 
 **Type:** Feature / Bug Fix

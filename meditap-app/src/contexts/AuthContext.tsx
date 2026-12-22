@@ -26,6 +26,7 @@ import {
   type PortalRole,
 } from '../portals/portalIdentity';
 import type { PortalHome } from '../portals/portalPaths';
+import { deleteDemoSessionData, endDemoSession, isDemoSession } from '../demo/demoSession';
 
 interface AuthContextValue {
   /** True after initial token hydrate / refresh attempt (SPA may render routes). */
@@ -129,7 +130,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         /* ignore */
       }
-      clearStoredTokens(resolvePortalTokenSlot());
+      if (isDemoSession()) {
+        clearStoredTokens('all');
+        endDemoSession();
+      } else {
+        clearStoredTokens(resolvePortalTokenSlot());
+      }
       setIsAuthenticated(false);
       setUsername(null);
       setRealmRoles([]);
@@ -144,6 +150,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let cancelled = false;
     (async () => {
       const slot = resolvePortalTokenSlot();
+      if (
+        isDemoSession() &&
+        !getStoredAccessToken('user') &&
+        !getStoredAccessToken('admin')
+      ) {
+        endDemoSession();
+      }
       try {
         if (getStoredRefreshToken(slot)) {
           await ensureFreshAccessToken(5);
@@ -190,6 +203,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       opts?: { requirePortalHome?: PortalHome }
     ): Promise<PortalHome> => {
       setAuthInitError(null);
+      if (isDemoSession()) {
+        // Real sign-in always targets the production API with real credentials.
+        clearStoredTokens('all');
+        endDemoSession();
+      }
       const base = getApiBase();
       if (!base) {
         setAuthInitError('API base URL is not configured (set VITE_API_BASE).');
@@ -283,8 +301,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       /* ignore */
     }
-    // Only sign out this portal door — leave the other portal session alone.
-    clearStoredTokens(resolvePortalTokenSlot());
+    const demo = isDemoSession();
+    const demoAccess = demo
+      ? getStoredAccessToken(resolvePortalTokenSlot()) ??
+        getStoredAccessToken('admin') ??
+        getStoredAccessToken('user')
+      : null;
+    if (demo) {
+      clearStoredTokens('all');
+    } else {
+      // Only sign out this portal door — leave the other portal session alone.
+      clearStoredTokens(resolvePortalTokenSlot());
+    }
     setIsAuthenticated(false);
     setUsername(null);
     setRealmRoles([]);
@@ -293,12 +321,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setPortalIdentity(EMPTY_PORTAL);
     setAuthInitError(null);
     const redirectTo = opts && 'redirectTo' in opts ? opts.redirectTo : '/tab3';
-    if (redirectTo == null) return;
-    try {
-      window.location.assign(`${window.location.origin}${redirectTo}`);
-    } catch {
-      /* ignore */
+    const go = () => {
+      if (redirectTo == null) return;
+      try {
+        window.location.assign(`${window.location.origin}${redirectTo}`);
+      } catch {
+        /* ignore */
+      }
+    };
+    if (!demo) {
+      go();
+      return;
     }
+    // Demo: wipe everything this session created on the demo backend, then leave demo mode.
+    void deleteDemoSessionData(demoAccess).finally(() => {
+      endDemoSession();
+      go();
+    });
   }, []);
 
   const dismissSessionExpired = useCallback(() => {

@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { readDemoFlag } from '../demo/demoFlag';
 
 function defaultNativeApiBase(): string {
   const p = Capacitor.getPlatform();
@@ -18,6 +19,16 @@ function defaultNativeApiBase(): string {
  * - Deployed SPA (e.g. https://meditap.ai): defaults to the **current origin** (reverse proxy `/api`).
  */
 export function getApiBase(): string {
+  const real = getRealApiBase();
+  if (!readDemoFlag()) return real;
+  // Demo sessions talk to the separate demo backend (own DB), never the production API.
+  const demoOverride = (import.meta.env.VITE_DEMO_API_BASE || '').trim();
+  if (demoOverride) return demoOverride.replace(/\/$/, '');
+  return real ? `${real}/demo-api` : '';
+}
+
+/** Production API base, ignoring demo mode. */
+export function getRealApiBase(): string {
   const envBase = (import.meta.env.VITE_API_BASE || '').trim();
   if (envBase) return envBase.replace(/\/$/, '');
 
@@ -42,6 +53,11 @@ export function getApiBase(): string {
   return `${protocol}//${hostPort}`;
 }
 
-const API_BASE = getApiBase();
+// Live binding: importers of the default export see the value refreshed on demo enter/exit.
+let API_BASE = getApiBase();
 
-export default API_BASE;
+export function refreshApiBase(): void {
+  API_BASE = getApiBase();
+}
+
+export { API_BASE as default };

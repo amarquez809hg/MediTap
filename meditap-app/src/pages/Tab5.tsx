@@ -6,6 +6,7 @@ import HeaderLanguagePicker from '../components/HeaderLanguagePicker';
 import GoBackButton from '../components/GoBackButton';
 import { chartPageGoBackFallback } from '../navigation/portalGoBack';
 import { useAuth } from '../contexts/AuthContext';
+import { confirmUnlessDemo } from '../demo/confirmUnlessDemo';
 import { getMeditapRecordEditorRole } from '../config/meditap-roles';
 import { getAccessTokenPayload } from '../auth/accessTokenClaims';
 import { consumeOpenAddEntry } from '../auth/openAddEntry';
@@ -239,7 +240,7 @@ const Tab5: React.FC = () => {
   const removeCondition = async () => {
     if (!draft?.apiId || !canEdit) return;
     if (
-      !window.confirm(
+      !confirmUnlessDemo(
         t('chronic.deleteConfirm')
       )
     ) {

@@ -103,6 +103,24 @@
     "confirmLogoutMessage": "¿Está seguro de que desea cerrar sesión?",
     "confirmLogoutButton": "Cerrar sesión"
   },
+  "demo": {
+    "homeButton": "Probar el demo",
+    "navLink": "Demo",
+    "backHome": "Volver al inicio",
+    "badge": "Modo demo",
+    "title": "Explora MediTap",
+    "subtitle": "Elige una cuenta para entrar al instante, o escribe las credenciales demo abajo.",
+    "heroTitle": "Conoce MediTap en acción",
+    "heroPoint1": "Todas las funciones operan igual que en el portal real",
+    "heroPoint2": "Solo datos ficticios, separados de los expedientes reales",
+    "heroPoint3": "Todo lo que crees se borra al cerrar sesión",
+    "userRole": "Portal de paciente",
+    "adminRole": "Portal de administración / personal",
+    "enterAs": "Entrar con esta cuenta →",
+    "signIn": "Entrar al demo",
+    "failed": "No se pudo iniciar el demo. Inténtalo de nuevo.",
+    "wipeNotice": "Las sesiones demo usan datos ficticios. No ingreses información personal ni médica real. Todo se borra al cerrar sesión."
+  },
   "login": {
     "aboutUs": "Acerca de nosotros",
     "support": "Soporte",

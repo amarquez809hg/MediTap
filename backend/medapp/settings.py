@@ -297,6 +297,59 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ============================================
+# HIPAA technical controls (engineering)
+# ============================================
+# Append-only PHI access audit (API + dual-write from admin activity).
+MEDITAP_PHI_AUDIT_ENABLED = os.getenv(
+    "MEDITAP_PHI_AUDIT_ENABLED", "1"
+).strip().lower() not in ("0", "false", "no", "off")
+# Suggested retention window for ops/legal policy (days); enforcement is ops/legal.
+try:
+    MEDITAP_PHI_AUDIT_RETENTION_DAYS = max(
+        30, int(os.getenv("MEDITAP_PHI_AUDIT_RETENTION_DAYS", "2555") or "2555")
+    )
+except ValueError:
+    MEDITAP_PHI_AUDIT_RETENTION_DAYS = 2555  # ~7 years default suggestion
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_false": {
+            "()": "django.utils.log.RequireDebugFalse",
+        },
+    },
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.getenv("MEDITAP_LOG_LEVEL", "INFO").strip() or "INFO",
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
+
+# ============================================
 # Production HTTPS / browser hardening (behind nginx TLS)
 # ============================================
 if not DEBUG:
@@ -353,3 +406,22 @@ elif _meditap_public_host:
     MEDITAP_FRONTEND_URL = f"https://{_meditap_public_host}"
 else:
     MEDITAP_FRONTEND_URL = "http://localhost:8100"
+
+# ============================================
+# Demo backend (meditap.ai/demo-api/ — separate DB, synthetic data only, never production)
+# ============================================
+# Forces side-effect-free integrations regardless of other env vars, so a copied
+# production env file cannot make the demo send real email or call Epic.
+MEDITAP_DEMO_MODE = _env_truthy("MEDITAP_DEMO_MODE")
+if MEDITAP_DEMO_MODE:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    EPIC_INTEGRATION_ENABLED = False
+    # Demo sign-in + per-session cleanup (medical/demo_mode.py). Never loaded in production.
+    MIDDLEWARE = [*MIDDLEWARE, "medical.demo_mode.DemoModeMiddleware"]
+    MEDITAP_DEMO_STATE_DIR = BASE_DIR / "demo_sessions"
+    try:
+        MEDITAP_DEMO_SESSION_MAX_HOURS = max(
+            1, int(os.getenv("MEDITAP_DEMO_SESSION_MAX_HOURS", "8") or "8")
+        )
+    except ValueError:
+        MEDITAP_DEMO_SESSION_MAX_HOURS = 8

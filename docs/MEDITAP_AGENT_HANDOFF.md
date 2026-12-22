@@ -35,9 +35,9 @@ Outcome: What improved; what is explicitly NOT included / still open.
 
 ### Current checkpoint (update when you add entry 89+)
 
-- **Last entry:** 221 (`MT-AG-217`) — Staff message notification / dual portal tokens
-- **Next entry:** 222 (`MT-AG-218`)
-- **Checkpoint date:** 2026-11-19
+- **Last entry:** 227 (`MT-AG-223`) — Demo environment (demo.meditap.ai)
+- **Next entry:** 228 (`MT-AG-224`)
+- **Checkpoint date:** 2026-12-18
 - **Go back matrix:** `docs/PORTAL_GO_BACK_MATRIX.md` (all tabs tracked)
 - **Branch:** `feature/portal-split` (much of Set 6 still uncommitted — rely on register + working tree, not only `git log`)
 

@@ -103,6 +103,24 @@
     "confirmLogoutMessage": "Are you sure you want to log out of your account?",
     "confirmLogoutButton": "Logout"
   },
+  "demo": {
+    "homeButton": "Try the demo",
+    "navLink": "Demo",
+    "backHome": "Back to home",
+    "badge": "Demo mode",
+    "title": "Explore MediTap",
+    "subtitle": "Pick an account to enter instantly, or type the demo credentials below.",
+    "heroTitle": "See MediTap in action",
+    "heroPoint1": "Every feature works exactly like the real portal",
+    "heroPoint2": "Fictitious data only, separate from real patient records",
+    "heroPoint3": "Everything you create is deleted when you log out",
+    "userRole": "Patient portal",
+    "adminRole": "Admin / staff portal",
+    "enterAs": "Enter with this account →",
+    "signIn": "Enter demo",
+    "failed": "Could not start the demo. Please try again.",
+    "wipeNotice": "Demo sessions use fictitious data. Do not enter real personal or medical information. Everything is deleted when you log out."
+  },
   "login": {
     "aboutUs": "About us",
     "support": "Support",
