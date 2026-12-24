@@ -54,12 +54,12 @@ export async function loginDemo(username: string, password: string): Promise<Por
     body: JSON.stringify({ username: username.trim().toLowerCase(), password }),
   });
   if (!r.ok) {
-    let detail = 'Invalid demo username or password.';
+    let detail = `The demo service is unavailable right now (HTTP ${r.status}). Please try again later.`;
     try {
       const j = (await r.json()) as { detail?: unknown };
       if (typeof j.detail === 'string') detail = j.detail;
     } catch {
-      /* non-JSON (e.g. demo backend down) */
+      /* non-JSON: nginx/static fallback, so the demo backend did not answer */
     }
     throw new Error(detail);
   }

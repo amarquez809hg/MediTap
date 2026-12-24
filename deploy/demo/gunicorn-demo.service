@@ -9,11 +9,11 @@ After=network.target
 User=trading_bot
 WorkingDirectory=/home/trading_bot/MediTap-demo/backend
 EnvironmentFile=/etc/meditap-demo.env
-ExecStart=/home/trading_bot/MediTap-demo/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 medapp.wsgi:application
+ExecStart=/home/trading_bot/MediTap-demo/venv/bin/gunicorn --workers 1 --bind 127.0.0.1:8001 --timeout 120 medapp.wsgi:application
 Restart=on-failure
 Nice=10
 CPUQuota=60%
-MemoryMax=700M
+MemoryMax=450M
 
 [Install]
 WantedBy=multi-user.target
